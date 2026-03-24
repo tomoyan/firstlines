@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Playground — Hello World{% endblock %}
+
+{% block head %}
+<style>
+  .pg-header { padding: 3rem 0 2rem; }
+  .pg-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--sage);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .pg-title { font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 0.75rem; }
+  .pg-subtitle { color: var(--ink-muted); font-size: 1rem; }
+
+  .pg-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .input-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+
+  .input-card label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.6rem;
+    font-family: var(--font-mono);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 0.9rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    resize: vertical;
+    transition: border 0.2s;
+    line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  .modes-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 1.5rem 0 0.8rem;
+    font-family: var(--font-mono);
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .mode-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+    font-family: var(--font-body);
+  }
+
+  .mode-btn .mode-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .mode-btn .mode-desc { font-size: 0.72rem; color: var(--ink-muted); }
+  .mode-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+  .mode-btn.selected { border-color: var(--accent); background: var(--accent-light); }
+  .mode-btn.selected .mode-name { color: var(--accent); }
+
+  .submit-row { display: flex; gap: 1rem; align-items: center; }
+
+  /* Result */
+  .result-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: sticky;
+    top: 80px;
+  }
+
+  .result-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .result-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--ink-muted);
+  }
+  .result-empty .big-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+  .result-empty p { font-size: 0.9rem; line-height: 1.6; }
+
+  .result-output {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    line-height: 1.7;
+    word-break: break-word;
+    white-space: pre-wrap;
+    min-height: 80px;
+  }
+
+  .result-mode-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 4px;
+    background: var(--accent-light);
+    color: var(--accent);
+    margin-bottom: 1rem;
+    letter-spacing: 0.06em;
+  }
+
+  @media(max-width:700px) { .pg-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pg-header fade-up">
+  <p class="pg-eyebrow">✦ Interactive Features</p>
+  <h1 class="pg-title">Text Playground</h1>
+  <p class="pg-subtitle">Pick a mode, enter some text (or don't), and see the magic happen.</p>
+</div>
+
+<div class="pg-grid fade-up delay-1">
+  <form method="POST" id="pg-form">
+    <div class="input-card">
+      <label for="user_input">Your text</label>
+      <textarea
+        id="user_input"
+        name="user_input"
+        placeholder="Type something here…"
+      >{{ user_input }}</textarea>
+
+      <span class="modes-label">Choose a mode</span>
+      <div class="mode-grid">
+        {% set modes = [
+          ('reverse', '🔄', 'Reverse', 'Flip your text backwards'),
+          ('shout', '📣', 'Shout', 'ALL CAPS + EXCLAMATION'),
+          ('whisper', '🤫', 'Whisper', 'lowercase + ellipsis...'),
+          ('count', '🔢', 'Count', 'Characters & words'),
+          ('leet', '💾', 'Leet', '4lph4num3r1c sub5'),
+          ('compliment', '✨', 'Compliment', 'Get a compliment'),
+          ('fact', '🧠', 'Random Fact', 'Learn something weird'),
+        ] %}
+        {% for m, icon, name, desc in modes %}
+        <button
+          type="submit"
+          name="mode"
+          value="{{ m }}"
+          class="mode-btn {{ 'selected' if mode == m else '' }}"
+        >
+          <span class="mode-name">{{ icon }} {{ name }}</span>
+          <span class="mode-desc">{{ desc }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </form>
+
+  <div class="result-card">
+    <p class="result-label">↳ Output</p>
+    {% if result %}
+      <div class="result-mode-badge">{{ mode }}</div>
+      <div class="result-output">{{ result }}</div>
+    {% else %}
+      <div class="result-empty">
+        <span class="big-icon">🎯</span>
+        <p>Pick a mode on the left and hit go.<br>Your result will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

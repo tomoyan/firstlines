@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block title %}About — Hello World{% endblock %}
+
+{% block head %}
+<style>
+  .about-header { padding: 3rem 0 1.5rem; }
+  .about-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .about-title { font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 0.75rem; }
+
+  .about-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 3rem;
+    margin-top: 2.5rem;
+    align-items: start;
+  }
+
+  /* Bio card */
+  .bio-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+  }
+
+  .avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(212,68,12,0.2);
+  }
+
+  .avatar-info h2 { font-size: 1.4rem; margin-bottom: 0.1rem; }
+  .avatar-info p {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .bio-text {
+    font-size: 0.95rem;
+    color: var(--ink-light);
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+  }
+
+  .bio-text strong { color: var(--ink); font-weight: 600; }
+
+  .bio-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .bio-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 6px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    color: var(--ink-light);
+  }
+
+  /* Skills */
+  .skills-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .skill-row { margin-bottom: 1.1rem; }
+  .skill-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+  }
+  .skill-name { font-size: 0.85rem; font-weight: 500; }
+  .skill-pct {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .skill-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .skill-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Timeline */
+  .timeline-section { margin-top: 3rem; }
+  .timeline { position: relative; padding-left: 2rem; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding: 0 0 2rem 1.5rem;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.5s ease;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+  .timeline-dot {
+    position: absolute;
+    left: -1.6rem;
+    top: 0.3rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--warm-white);
+    border: 2.5px solid var(--accent);
+  }
+
+  .timeline-year {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3rem;
+  }
+
+  .timeline-event {
+    font-size: 0.9rem;
+    color: var(--ink-light);
+    line-height: 1.6;
+  }
+
+  /* Fun facts */
+  .funfacts {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .funfact {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+  .funfact:hover { transform: translateY(-3px); }
+  .funfact .num {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  .funfact .label { font-size: 0.8rem; color: var(--ink-muted); }
+
+  @media(max-width:700px) {
+    .about-layout { grid-template-columns:1fr; }
+    .funfacts { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-header fade-up">
+  <p class="about-eyebrow">✦ The human behind the code</p>
+  <h1 class="about-title">About Me</h1>
+</div>
+
+<div class="about-layout">
+  <!-- Bio -->
+  <div>
+    <div class="bio-card fade-up delay-1">
+      <div class="avatar-row">
+        <div class="avatar">👾</div>
+        <div class="avatar-info">
+          <h2>Alex Rivera</h2>
+          <p>Full-Stack Developer · Builder · Tinkerer</p>
+        </div>
+      </div>
+      <p class="bio-text">
+        Hey! I'm <strong>Alex</strong>, a full-stack developer who genuinely gets excited about clean code and beautiful interfaces.
+        I've been building for the web since before responsive design was cool, and I've survived the jQuery era to tell the tale.
+      </p>
+      <p class="bio-text">
+        By day I architect APIs, wrangle databases, and occasionally argue about tabs vs. spaces.
+        By night I contribute to open-source, experiment with new frameworks, and consume an <strong>alarming amount of coffee</strong>.
+        I believe the best software is the kind that quietly gets out of the way and just works.
+      </p>
+      <p class="bio-text">
+        Currently based in <strong>San Francisco</strong>. Always open to interesting problems and good conversations.
+      </p>
+      <div class="bio-tags">
+        <span class="bio-tag">Python 🐍</span>
+        <span class="bio-tag">Flask</span>
+        <span class="bio-tag">React</span>
+        <span class="bio-tag">PostgreSQL</span>
+        <span class="bio-tag">Docker 🐳</span>
+        <span class="bio-tag">Open Source</span>
+        <span class="bio-tag">Coffee ☕</span>
+        <span class="bio-tag">Mechanical Keyboards ⌨️</span>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-section fade-up delay-2">
+      <h2 style="font-size:1.5rem; margin-bottom:1.5rem;">The Journey</h2>
+      <div class="timeline">
+        {% for item in timeline %}
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <p class="timeline-year">{{ item.year }}</p>
+          <p class="timeline-event">{{ item.event }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills -->
+  <div class="fade-up delay-2">
+    <div class="skills-card">
+      <h3 class="section-title">Skills & Proficiency</h3>
+      {% for skill in skills %}
+      <div class="skill-row">
+        <div class="skill-header">
+          <span class="skill-name">{{ skill.name }}</span>
+          <span class="skill-pct">{{ skill.level }}%</span>
+        </div>
+        <div class="skill-track">
+          <div class="skill-fill" data-level="{{ skill.level }}"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Fun Stats -->
+<div class="funfacts fade-up delay-3">
+  <div class="funfact">
+    <div class="num">∞</div>
+    <div class="label">Cups of coffee consumed</div>
+  </div>
+  <div class="funfact">
+    <div class="num">3am</div>
+    <div class="label">Typical "one more bug" time</div>
+  </div>
+  <div class="funfact">
+    <div class="num">42</div>
+    <div class="label">Side projects started</div>
+  </div>
+  <div class="funfact">
+    <div class="num">7</div>
+    <div class="label">Side projects finished 😅</div>
+  </div>
+  <div class="funfact">
+    <div class="num">100%</div>
+    <div class="label">Passion for clean code</div>
+  </div>
+  <div class="funfact">
+    <div class="num">0</div>
+    <div class="label">Times I've used Comic Sans</div>
+  </div>
+</div>
+
+<script>
+  // Animate skill bars on scroll
+  const fills = document.querySelectorAll('.skill-fill');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.width = e.target.dataset.level + '%';
+      }
+    });
+  }, { threshold: 0.1 });
+  fills.forEach(f => observer.observe(f));
+
+  // Animate timeline items
+  const items = document.querySelectorAll('.timeline-item');
+  const tObserver = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 120);
+      }
+    });
+  }, { threshold: 0.1 });
+  items.forEach(i => tObserver.observe(i));
+</script>
+{% endblock %}

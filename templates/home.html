@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Hello, World! — Home{% endblock %}
+
+{% block head %}
+<style>
+  .hero {
+    padding: 5rem 0 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title .line2 { color: var(--accent); }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--ink-light);
+    max-width: 40ch;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  /* Quote card */
+  .quote-card {
+    position: relative;
+    padding: 2.5rem;
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 8px 40px var(--shadow);
+    overflow: hidden;
+  }
+
+  .quote-card::before {
+    content: '"';
+    position: absolute;
+    top: -1rem;
+    left: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 8rem;
+    color: var(--accent-light);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .quote-text {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-author {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .refresh-btn {
+    margin-top: 1.5rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Features strip */
+  .features {
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    padding: 1.8rem;
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: all 0.2s ease;
+  }
+
+  .feature-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 20px rgba(212,68,12,0.1);
+    transform: translateY(-2px);
+  }
+
+  .feature-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .feature-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-desc {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    background: var(--accent-light);
+    color: var(--accent);
+    margin-right: 0.4rem;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 700px) {
+    .hero { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 0; }
+    .features { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="hero-eyebrow fade-up">✦ A modern hello world</p>
+    <h1 class="hero-title fade-up delay-1">
+      {{ greeting }},<br>
+      <span class="line2">World.</span>
+    </h1>
+    <p class="hero-subtitle fade-up delay-2">
+      A Flask application with a twist. Three pages, living quotes, a text playground, and an about page — all wrapped in a design that doesn't look like every other starter app.
+    </p>
+    <div class="hero-actions fade-up delay-3">
+      <a href="/playground" class="btn btn-primary">→ Try the Playground</a>
+      <a href="/about" class="btn btn-ghost">Meet the maker</a>
+    </div>
+  </div>
+
+  <div class="fade-up delay-2">
+    <div class="quote-card">
+      <p class="quote-text">{{ quote.text }}</p>
+      <p class="quote-author">— {{ quote.author }}</p>
+      <a href="/" class="btn btn-ghost refresh-btn">↻ New quote</a>
+    </div>
+  </div>
+</section>
+
+<section class="features fade-up delay-3">
+  <a href="/playground" style="text-decoration:none;color:inherit;">
+    <div class="feature-card">
+      <span class="feature-icon">🎮</span>
+      <h3 class="feature-title">Text Playground</h3>
+      <p class="feature-desc">Reverse, shout, whisper, leet-ify your text. Get a compliment or a wild fact.</p>
+      <br><span class="tag">interactive</span><span class="tag">fun</span>
+    </div>
+  </a>
+  <div class="feature-card">
+    <span class="feature-icon">💬</span>
+    <h3 class="feature-title">Live Quotes API</h3>
+    <p class="feature-desc">This page pulls a random developer quote from a JSON endpoint every time you refresh.</p>
+    <br><span class="tag">flask api</span><span class="tag">fetch</span>
+  </div>
+  <a href="/about" style="text-decoration:none;color:inherit;">
+    <div class="feature-card">
+      <span class="feature-icon">🧑‍💻</span>
+      <h3 class="feature-title">About Page</h3>
+      <p class="feature-desc">Animated skill bars, a personal timeline, and a short bio — the whole story.</p>
+      <br><span class="tag">animated</span><span class="tag">story</span>
+    </div>
+  </a>
+</section>
+{% endblock %}
